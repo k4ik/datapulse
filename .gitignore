@@ -9,6 +9,8 @@ __pycache__/
 *.egg
 *.egg-info/
 .eggs/
+.python-version
+pip-wheel-metadata/
 
 # =========================
 # Virtual environments
@@ -19,14 +21,20 @@ env/
 ENV/
 
 # =========================
-# Environment variables
+# Environment variables / secrets
 # =========================
 .env
 .env.*
 !.env.example
 
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
 # =========================
-# Testing
+# Testing / coverage
 # =========================
 .pytest_cache/
 .coverage
@@ -34,6 +42,9 @@ ENV/
 htmlcov/
 .tox/
 .nox/
+test-results/
+coverage.xml
+junit.xml
 
 # =========================
 # Type checking / linting
@@ -41,6 +52,16 @@ htmlcov/
 .mypy_cache/
 .pyright/
 .ruff_cache/
+.dmypy.json
+
+# =========================
+# Profiling / debugging
+# =========================
+.prof
+.prof/
+*.prof
+*.dump
+*.core
 
 # =========================
 # Build / distribution
@@ -48,6 +69,8 @@ htmlcov/
 build/
 dist/
 site/
+wheels/
+pip-wheel-metadata/
 
 # =========================
 # Logs
@@ -65,10 +88,20 @@ temp/
 instance/
 
 # =========================
+# Local databases
+# =========================
+*.sqlite
+*.sqlite3
+*.db
+
+# =========================
 # IDEs / editors
 # =========================
 .idea/
 .vscode/
+*.swp
+*.swo
+*~
 
 # =========================
 # Operating systems
@@ -78,15 +111,9 @@ Thumbs.db
 desktop.ini
 
 # =========================
-# Local databases
+# Miscellaneous
 # =========================
-*.sqlite
-*.sqlite3
-*.db
+.cache/
+.pyre/
+```
 
-# =========================
-# Secrets / certificates
-# =========================
-*.pem
-*.key
-secrets/
