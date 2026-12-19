@@ -5,6 +5,7 @@ import httpx
 import pytest
 from app.scrapers.book_scraper import scrape_all_books
 from app.scrapers.book_scraper import fetch_page
+from app.core import retry as retry_module
 
 def test_extract_books():
     html = """
@@ -114,6 +115,8 @@ async def test_fetch_page():
 
 @pytest.mark.asyncio
 async def test_fetch_page_http_error():
+    url = "https://example.com"
+
     def mock_handler(request):
         return httpx.Response(
             404,
@@ -123,8 +126,8 @@ async def test_fetch_page_http_error():
     transport = httpx.MockTransport(mock_handler)
 
     async with httpx.AsyncClient(transport=transport) as client:
-        with pytest.raises(RuntimeError, match="HTTP error 404"):
-            await fetch_page(client, "https://example.com")
+        with pytest.raises(httpx.HTTPStatusError):
+            await fetch_page(client, url)
 
 @pytest.mark.asyncio
 async def test_scrape_all_books(monkeypatch):
@@ -166,12 +169,26 @@ async def test_scrape_all_books(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_fetch_page_timeout():
+async def test_fetch_page_timeout(monkeypatch):
+    url = "https://example.com"
+
     def mock_handler(request):
-        raise httpx.TimeoutException("Connection timed out", request=request)
+        raise httpx.TimeoutException(
+            "Connection timed out",
+            request=request,
+        )
+
+    async def fake_sleep(delay):
+        pass
+
+    monkeypatch.setattr(
+        retry_module.asyncio,
+        "sleep",
+        fake_sleep,
+    )
 
     transport = httpx.MockTransport(mock_handler)
 
     async with httpx.AsyncClient(transport=transport) as client:
-        with pytest.raises(RuntimeError, match="Request timed out"):
-            await fetch_page(client, "https://example.com")
+        with pytest.raises(httpx.TimeoutException):
+            await fetch_page(client, url)

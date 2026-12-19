@@ -1,2 +1,92 @@
+
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+.eggs/
+
+# =========================
+# Virtual environments
+# =========================
+.venv/
+venv/
+env/
+ENV/
+
+# =========================
+# Environment variables
+# =========================
 .env
-.venv 
+.env.*
+!.env.example
+
+# =========================
+# Testing
+# =========================
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# =========================
+# Type checking / linting
+# =========================
+.mypy_cache/
+.pyright/
+.ruff_cache/
+
+# =========================
+# Build / distribution
+# =========================
+build/
+dist/
+site/
+
+# =========================
+# Logs
+# =========================
+*.log
+logs/
+
+# =========================
+# Local data / generated files
+# =========================
+data/
+exports/
+tmp/
+temp/
+instance/
+
+# =========================
+# IDEs / editors
+# =========================
+.idea/
+.vscode/
+
+# =========================
+# Operating systems
+# =========================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =========================
+# Local databases
+# =========================
+*.sqlite
+*.sqlite3
+*.db
+
+# =========================
+# Secrets / certificates
+# =========================
+*.pem
+*.key
+secrets/

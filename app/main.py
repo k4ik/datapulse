@@ -2,15 +2,30 @@ from fastapi import FastAPI
 from app.routers import health, records, sources, auth, scraping
 from app.routers.auth import router as auth_router
 from app.core.dependencies import get_current_user
-
+from contextlib import asynccontextmanager
+from app.core.scheduler import scheduler, register_jobs
 from app.database.base import Base
 from app.database.session import engine
 from app.models import Source
+from app.core.logger import logger
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    register_jobs()
+    scheduler.start()
+    logger.info("DataPulse scheduler started.")
+
+    try:
+        yield
+    finally:
+        scheduler.shutdown(wait=False)
+        logger.info("DataPulse scheduler stopped.")
 
 app = FastAPI(
     title="DataPulse API",
     description="Public Data Collection & Processing Platform",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.include_router(health.router)

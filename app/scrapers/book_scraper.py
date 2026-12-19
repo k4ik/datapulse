@@ -2,25 +2,24 @@ import httpx
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 import asyncio
+from app.core.retry import retry_async
+
 
 async def fetch_page(
     client: httpx.AsyncClient,
     url: str,
 ) -> BeautifulSoup:
-    try:
+
+    async def request_page():
         response = await client.get(url)
         response.raise_for_status()
+        return response
 
-    except httpx.TimeoutException as error:
-        raise RuntimeError(f"Request timed out: {url}") from error
-
-    except httpx.HTTPStatusError as error:
-        raise RuntimeError(
-            f"HTTP error {error.response.status_code}: {url}"
-        ) from error
-
-    except httpx.RequestError as error:
-        raise RuntimeError(f"Request failed: {error}") from error
+    response = await retry_async(
+        request_page,
+        max_attempts=4,
+        base_delay=2,
+    )
 
     return BeautifulSoup(response.text, "html.parser")
 
